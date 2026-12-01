@@ -17,15 +17,13 @@ descricao: "A Aldrigues Advocacia faz a revisão da sua aposentadoria para você
 <li> REVISÃO DE ERRO DE CÁLCULO DO INSS </li>
 <li> REVISÃO PARA ATIVIDADES CONCOMITANTES </li>
 </ul>
-<a href="/contato"> </a> <a href="/aposentadoria/"> <h3> Eu quero </h3>
-<p>Aposentar </p>
-</a> <a href="/simular-aposentadoria/"> <h3> Eu quero </h3>
-<p>Simular minha aposentadoria </p>
-</a> <a href="/reforma-previdenciaria/"> <h3> Eu quero </h3>
-<p>Reforma previdenciária</p>
-</a> <a href="/revisao-da-aposentadoria/"> <h3> Eu quero </h3>
-</a> <a href="/negociacao-coletiva/"> <h3> Eu quero </h3>
-<p>Negociação coletiva de emergência em tempo de Covid-19</p>
-</a> <a href="/meus-direitos-trabalhistas/"> <h3> Eu quero </h3>
-<p>Meus direitos trabalhistas</p>
-</a>
+<nav class="veja-tambem" aria-label="Veja também">
+<h3>Veja também</h3>
+<ul>
+<li><a href="/aposentadoria/">Quero me aposentar</a></li>
+<li><a href="/simular-aposentadoria/">Simular minha aposentadoria</a></li>
+<li><a href="/reforma-previdenciaria/">Reforma previdenciária</a></li>
+<li><a href="/negociacao-coletiva/">Negociação coletiva na Covid-19</a></li>
+<li><a href="/meus-direitos-trabalhistas/">Meus direitos trabalhistas</a></li>
+</ul>
+</nav>

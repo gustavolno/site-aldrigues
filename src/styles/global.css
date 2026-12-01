@@ -568,3 +568,9 @@ main > .contato:first-child .contato-topo { padding-top: calc(var(--altura-topo)
 
 /* o filete dos títulos vai até a borda da tela; o corte fica na seção (no body atrapalha o carregamento preguiçoso das fotos) */
 .abertura, .atendimento, .secao { overflow-x: clip; }
+/* "Veja também" no fim das páginas de aposentadoria e trabalho (era o "Eu quero" do site antigo) */
+.texto .veja-tambem { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--fio); }
+.texto .veja-tambem ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.texto .veja-tambem a { display: inline-block; padding: 0.6rem 1rem; border: 1px solid var(--fio); border-radius: var(--raio); text-decoration: none; font-weight: 600; }
+.texto .veja-tambem a:hover { border-color: var(--ouro-texto); }
+.texto a.botao.ouro { color: #1B110B; }

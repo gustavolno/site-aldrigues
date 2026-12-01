@@ -43,6 +43,17 @@ export const GRUPOS = [
   { titulo: 'Penal, ambiental e internacional', icone: 'bussola', slugs: ['direito-penal', 'processo-penal', 'direito-ambiental', 'direito-agrario', 'direito-da-energia', 'direito-internacional', 'direito-imigratorio', 'pro-bono'] },
 ];
 
+// Notícias mostradas no fim de cada página de área: a categoria da notícia (a mesma de src/conteudo.ts) de cada grupo/área.
+const grupo = (titulo: string) => GRUPOS.find((g) => g.titulo === titulo)!.slugs;
+export const CATEGORIA_DA_AREA: Record<string, string> = Object.fromEntries([
+  ...grupo('Previdência e aposentadoria').map((s) => [s, 'Previdenciário']),
+  ...grupo('Trabalho').map((s) => [s, 'Trabalhista']),
+  ...['direito-a-saude', 'planos-de-saude', 'direito-medico'].map((s) => [s, 'Saúde']),
+  ['direito-bancario', 'Bancário'],
+  ['direito-do-consumidor', 'Consumidor'],
+  ...['direito-penal', 'processo-penal'].map((s) => [s, 'Penal']),
+]);
+
 // Uma linha por área para os cards. O começo dos textos antigos não servia (citações de lei, título repetido).
 // Texto novo, descritivo, sem promessa: REVISAR com a Bruna.
 export const RESUMO_AREA: Record<string, string> = {

@@ -1,18 +1,16 @@
 ---
 titulo: "Meus direitos trabalhistas"
 antigo: "/meus-direitos-trabalhistas/"
-descricao: "Meus direitos trabalhistas Meus Direitos Trabalhistas Conteúdo em breve Eu quero Aposentar Eu quero Simular minha aposentadoria Eu quero Reforma previdenciária Eu quero Revisão da aposentadoria Eu quero Negociação coletiva de emergência em tempo de Covid-19 Eu quero Meus direitos trabalhistas"
+descricao: "Meus direitos trabalhistas: fale com a equipe trabalhista do Aldrigues Advogados."
 ---
 <p>Conteúdo em breve</p>
-<a href="/contato"> </a> <a href="/aposentadoria/"> <h3> Eu quero </h3>
-<p>Aposentar </p>
-</a> <a href="/simular-aposentadoria/"> <h3> Eu quero </h3>
-<p>Simular minha aposentadoria </p>
-</a> <a href="/reforma-previdenciaria/"> <h3> Eu quero </h3>
-<p>Reforma previdenciária</p>
-</a> <a href="/revisao-da-aposentadoria/"> <h3> Eu quero </h3>
-<p>Revisão da aposentadoria</p>
-</a> <a href="/negociacao-coletiva/"> <h3> Eu quero </h3>
-<p>Negociação coletiva de emergência em tempo de Covid-19</p>
-</a> <a href="/meus-direitos-trabalhistas/"> <h3> Eu quero </h3>
-</a>
+<nav class="veja-tambem" aria-label="Veja também">
+<h3>Veja também</h3>
+<ul>
+<li><a href="/aposentadoria/">Quero me aposentar</a></li>
+<li><a href="/simular-aposentadoria/">Simular minha aposentadoria</a></li>
+<li><a href="/reforma-previdenciaria/">Reforma previdenciária</a></li>
+<li><a href="/revisao-da-aposentadoria/">Revisão da aposentadoria</a></li>
+<li><a href="/negociacao-coletiva/">Negociação coletiva na Covid-19</a></li>
+</ul>
+</nav>

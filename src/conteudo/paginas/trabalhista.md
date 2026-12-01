@@ -3,6 +3,8 @@ titulo: "Direito Trabalhista"
 antigo: "/trabalhista/"
 descricao: "Na Aldrigues Advocacia o Direito Trabalhista atua com assessoria consultiva e preventiva junto a sindicatos, empresas e empregados."
 ---
+<img class="retrato-texto" src="/img/paula.jpg" alt="Dra. Paula Gaston, advogada da área trabalhista" width="432" height="548" loading="lazy" decoding="async" />
+<p><strong>Dra. Paula Gaston</strong>, advogada da área trabalhista · OAB/DF 43.165 · pós-graduada em Direito do Trabalho e Processo do Trabalho.</p>
 <p>Atuamos na área trabalhista com assessoria consultiva e preventiva junto a sindicatos, empresas e empregados, por intermédio de consultorias jurídicas, atendimentos personalizados a fim de orientar sobre direitos, deveres e soluções hábeis para diversos casos.</p>
 <h3>A assessoria preventiva</h3>
 <p>visa estabelecer procedimentos seguros aos clientes para evitar possíveis judicializações de conflitos, com intuito de adaptar, por exemplo, procedimentos de empresas de acordo com a legislação. No caso de empregados, a assessoria preventiva também pode ser aplicada a fim de que não existam subversões entre empregado e empregadores.</p>

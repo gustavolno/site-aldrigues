@@ -3,8 +3,11 @@
 import Base from '../layouts/Base.astro';
 import Cabeca from '../components/Cabeca.astro';
 import Chamada from '../components/Chamada.astro';
-import { paginas, resumo } from '../conteudo';
-import { GRUPOS } from '../config';
+import TituloSecao from '../components/TituloSecao.astro';
+import CardNoticia from '../components/CardNoticia.astro';
+import Icone from '../components/Icone.astro';
+import { paginas, resumo, noticias, categoria } from '../conteudo';
+import { GRUPOS, CATEGORIA_DA_AREA } from '../config';
 
 export function getStaticPaths() {
   const fora = ['contato', 'cartao-escritorio', 'consultoria-aldrigues-candido-advocacia'];   // contato tem página própria; os outros estavam vazios
@@ -14,6 +17,8 @@ const { p } = Astro.props;
 const { Content, frontmatter } = p;
 const assunto = frontmatter.titulo.toLowerCase();
 const eArea = GRUPOS.some((g) => g.slugs.includes(p.slug));
+const cat = CATEGORIA_DA_AREA[p.slug];
+const daArea = cat ? noticias.filter((n) => categoria(n) === cat).slice(0, 3) : [];
 ---
 <Base titulo={frontmatter.titulo} descricao={await resumo(p)} assunto={assunto}>
   <Cabeca titulo={frontmatter.titulo} trilha={eArea ? [['/areas-de-atuacao/', 'Áreas de atuação'], ['', frontmatter.titulo]] : [['', frontmatter.titulo]]} />
@@ -21,4 +26,14 @@ const eArea = GRUPOS.some((g) => g.slugs.includes(p.slug));
     <Content />
     <Chamada assunto={assunto} />
   </article>
+  {daArea.length > 0 && (
+    <section class="secao noticias" aria-labelledby="noticias-da-area">
+      <div class="faixa">
+        <TituloSecao pre="Notícias" titulo={cat} id="noticias-da-area">
+          <a class="botao contorno-escuro" href="/noticias/">Todas as notícias<Icone nome="seta" tamanho={18} /></a>
+        </TituloSecao>
+        <div class="grade-noticias">{daArea.map((n, i) => <CardNoticia n={n} destaque={i === 0} i={i} />)}</div>
+      </div>
+    </section>
+  )}
 </Base>
