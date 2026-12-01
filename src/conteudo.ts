@@ -9,7 +9,8 @@ export const paginas = Object.entries(import.meta.glob<Md>('./conteudo/paginas/*
 // noticias-painel: as aprovadas no /painel/, gravadas pelo scripts/baixar-painel.mjs antes do build
 export const noticias = Object.entries(import.meta.glob<Md>(['./conteudo/noticias/*.md', './conteudo/noticias-painel/*.md'], { eager: true }))
   .map(([caminho, m]) => ({ slug: slugDe(caminho), ...m }))
-  .sort((a, b) => b.frontmatter.data.localeCompare(a.frontmatter.data));
+  // mais nova primeiro; no mesmo dia, as do painel (que têm a hora em "publicada") vêm antes, da mais recente para a mais antiga
+  .sort((a, b) => (b.frontmatter.publicada || b.frontmatter.data).localeCompare(a.frontmatter.publicada || a.frontmatter.data));
 
 export const pagina = (slug: string) => paginas.find((p) => p.slug === slug);
 

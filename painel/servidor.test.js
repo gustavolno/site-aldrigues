@@ -51,10 +51,12 @@ test('slug sem acento e sem repetir', () => {
 });
 
 test('markdown: texto escapado, parágrafos e frontmatter', () => {
-  const md = paraMarkdown({ titulo: 'Título "com" aspas', data: '2026-11-25', texto: 'Um <script>x</script>\nlinha\n\nDois', link: ok.link, categoria: 'Trabalhista' }, '/img/painel/a.jpg');
+  const md = paraMarkdown({ titulo: 'Título "com" aspas', data: '2026-11-25', decidida: '2026-11-25T18:46:00.000Z', texto: 'Um <script>x</script>\nlinha\n\nDois', link: ok.link, categoria: 'Trabalhista' }, '/img/painel/a-capa.jpg', '/img/painel/a.jpg');
   assert.match(md, /^titulo: "Título \\"com\\" aspas"$/m);
   assert.match(md, /<p>Um &lt;script&gt;x&lt;\/script&gt;<br>linha<\/p>\n<p>Dois<\/p>/);
   assert.match(md, /categoria: "Trabalhista"/);
+  assert.match(md, /^foto: "\/img\/painel\/a.jpg"$/m);
+  assert.match(md, /^publicada: "2026-11-25T18:46:00.000Z"$/m);
   assert.match(md, /Ver esta publicação no Instagram/);
   assert.doesNotMatch(md, /<script>/);
 });

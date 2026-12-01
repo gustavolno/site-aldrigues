@@ -2,6 +2,7 @@
 // e grava como .md em src/conteudo/noticias-painel. A partir daí viram páginas como as outras notícias.
 // Só age com PAINEL_URL definido (no Cloudflare Pages: o endereço do próprio site). Sem ele, o build usa só os .md do projeto.
 import fs from 'node:fs';
+import sharp from 'sharp';
 import { paraMarkdown, TIPOS_FOTO } from '../painel/servidor.js';
 
 const PASTA_MD = 'src/conteudo/noticias-painel';
@@ -25,7 +26,12 @@ for (const post of posts) {
   const foto = await fetch(new URL(`/api/foto/${post.id}`, base));
   if (!foto.ok) throw new Error(`[painel] foto de "${post.titulo}" respondeu ${foto.status}`);
   const arquivo = `${post.id}.${TIPOS_FOTO[post.tipoFoto] ?? 'jpg'}`;
-  fs.writeFileSync(`${PASTA_IMG}/${arquivo}`, Buffer.from(await foto.arrayBuffer()));
-  fs.writeFileSync(`${PASTA_MD}/${slug}.md`, paraMarkdown(post, `/img/painel/${arquivo}`));
+  const bytes = Buffer.from(await foto.arrayBuffer());
+  fs.writeFileSync(`${PASTA_IMG}/${arquivo}`, bytes);
+  // capa 16:9 para os cards e o carrossel: o card do Instagram (em pé ou quadrado) inteiro no centro, sobre ele mesmo desfocado
+  const fundo = await sharp(bytes).resize(800, 450, { fit: 'cover' }).blur(25).modulate({ brightness: 0.85 }).toBuffer();
+  const frente = await sharp(bytes).resize(800, 450, { fit: 'inside' }).toBuffer();
+  await sharp(fundo).composite([{ input: frente, gravity: 'center' }]).jpeg({ quality: 82 }).toFile(`${PASTA_IMG}/${post.id}-capa.jpg`);
+  fs.writeFileSync(`${PASTA_MD}/${slug}.md`, paraMarkdown(post, `/img/painel/${post.id}-capa.jpg`, `/img/painel/${arquivo}`));
 }
 console.log(`[painel] ${posts.length} notícia(s) aprovada(s) trazida(s).`);

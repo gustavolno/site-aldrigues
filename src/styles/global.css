@@ -436,6 +436,8 @@ main > .contato:first-child .contato-topo { padding-top: calc(var(--altura-topo)
 .texto li::marker { color: var(--ouro-texto); }
 .texto blockquote { margin: 2rem 0; padding: 0.3rem 0 0.3rem 1.5rem; border-left: 2px solid var(--ouro); font-family: var(--serif); font-size: 1.45rem; font-style: italic; }
 .capa-artigo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 0 2.5rem !important; }
+/* card do Instagram enviado pelo painel: inteiro, sem corte */
+.capa-artigo.inteira { width: auto; max-width: min(100%, 34rem); max-height: 85vh; aspect-ratio: auto; object-fit: contain; display: block; margin-inline: auto !important; }
 .chamada { margin: 3.5rem 0 0; padding: 2.2rem; border-radius: var(--raio); background: var(--noite); color: var(--creme); border: 1px solid var(--fio); box-shadow: 0 30px 60px -40px rgba(33, 21, 15, 0.6); }
 .chamada p { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; line-height: 1.2; margin: 0 0 1.4rem; }
 

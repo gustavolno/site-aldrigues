@@ -15,7 +15,9 @@ const { Content, frontmatter } = n;
     <p class="meta-noticia"><time datetime={frontmatter.data}>{dataBR(frontmatter.data)}</time></p>
   </Cabeca>
   <article class="faixa texto" data-cascata data-linha>
-    {frontmatter.imagem && <img class="capa-artigo" src={frontmatter.imagem} alt="" width="800" height="500" />}
+    {frontmatter.foto
+      ? <img class="capa-artigo inteira" src={frontmatter.foto} alt="" />
+      : frontmatter.imagem && <img class="capa-artigo" src={frontmatter.imagem} alt="" width="800" height="500" />}
     <Content />
     <Chamada />
   </article>

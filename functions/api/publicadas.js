@@ -4,5 +4,5 @@ import { listarPosts } from '../../painel/banco.js';
 
 export async function onRequestGet({ env }) {
   const aprovadas = await listarPosts(env.BANCO, 'aprovada');
-  return json(aprovadas.map(({ id, slug, titulo, texto, link, categoria, data, tipoFoto }) => ({ id, slug, titulo, texto, link, categoria, data, tipoFoto })));
+  return json(aprovadas.map(({ id, slug, titulo, texto, link, categoria, data, decidida, tipoFoto }) => ({ id, slug, titulo, texto, link, categoria, data, decidida, tipoFoto })));
 }

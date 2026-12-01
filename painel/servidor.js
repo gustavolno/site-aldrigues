@@ -83,15 +83,17 @@ export const hojeBrasilia = () => new Date().toLocaleDateString('sv-SE', { timeZ
 const escapar = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** A notícia aprovada no mesmo formato dos .md de src/conteudo/noticias. O texto vira HTML escapado: nada do que se digita no painel vira código. */
-export function paraMarkdown(post, imagem) {
+export function paraMarkdown(post, imagem, foto = '') {
   const paragrafos = post.texto.split(/\n{2,}/).map((p) => `<p>${escapar(p.trim()).replace(/\n/g, '<br>')}</p>`);
   const resumo = post.texto.replace(/[<>]/g, '').replace(/\s+/g, ' ').slice(0, 200);
   const linhas = [
     '---',
     `titulo: ${JSON.stringify(post.titulo)}`,
     `data: ${JSON.stringify(post.data)}`,
+    ...(post.decidida ? [`publicada: ${JSON.stringify(post.decidida)}`] : []), // hora: ordena as do mesmo dia
     `resumo: ${JSON.stringify(resumo)}`,
     `imagem: ${JSON.stringify(imagem)}`,
+    ...(foto ? [`foto: ${JSON.stringify(foto)}`] : []), // o card original, mostrado inteiro dentro da notícia
     ...(post.categoria ? [`categoria: ${JSON.stringify(post.categoria)}`] : []),
     'origem: "painel"',
     '---',
