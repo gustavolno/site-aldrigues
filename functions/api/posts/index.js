@@ -11,13 +11,15 @@ export async function onRequestPost(ctx) {
   const { erro, dados } = validarPost(form);
   if (erro) return json({ erro }, 400);
 
-  const { foto, titulo, texto, link, categoria } = dados;
-  const post = { id: crypto.randomUUID(), titulo, texto, link, categoria, tipoFoto: foto.type, autor: data.usuario, status: 'pendente', criada: new Date().toISOString() };
+  const { fotos, titulo, texto, link, categoria } = dados;
+  const post = { id: crypto.randomUUID(), titulo, texto, link, categoria, tipoFoto: fotos[0].type, autor: data.usuario, status: 'pendente', criada: new Date().toISOString() };
+  const inserirFotos = await Promise.all(fotos.map(async (f, i) =>
+    env.BANCO.prepare('INSERT INTO fotos (id, tipo, dados) VALUES (?, ?, ?)').bind(i ? `${post.id}_${i + 1}` : post.id, f.type, await f.arrayBuffer())));
   await env.BANCO.batch([
     env.BANCO.prepare('INSERT INTO postagens (id, titulo, texto, link, categoria, tipo_foto, autor, status, criada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(post.id, titulo, texto, link || null, categoria || null, foto.type, post.autor, post.status, post.criada),
-    env.BANCO.prepare('INSERT INTO fotos (id, tipo, dados) VALUES (?, ?, ?)').bind(post.id, foto.type, await foto.arrayBuffer()),
+      .bind(post.id, titulo, texto, link || null, categoria || null, post.tipoFoto, post.autor, post.status, post.criada),
+    ...inserirFotos,
   ]);
-  await registrar(ctx, 'enviou', { post });
+  await registrar(ctx, 'enviou', { post, detalhe: fotos.length > 1 ? `${fotos.length} fotos (carrossel)` : '' });
   return json(post, 201);
 }

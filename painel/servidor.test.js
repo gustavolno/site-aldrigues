@@ -1,7 +1,7 @@
 // npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { senhaConfere, criarSessao, lerSessao, lerCookie, validarPost, criarSlug, paraMarkdown } from './servidor.js';
+import { senhaConfere, criarSessao, lerSessao, lerCookie, validarPost, criarSlug, paraMarkdown, idFotoValido } from './servidor.js';
 
 const SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres';
 
@@ -42,6 +42,18 @@ test('validação do formulário', () => {
   assert.match(validarPost(form({ ...ok, foto: foto('image/svg+xml') })).erro, /JPG/);
   assert.match(validarPost(form({ ...ok, foto: foto('image/png', 2 * 1024 * 1024) })).erro, /1,5 MB/);
   assert.match(validarPost(form({ ...ok, categoria: 'Outra' })).erro, /Categoria/);
+});
+
+test('carrossel: várias fotos na ordem, até 10', () => {
+  const varias = (n, ultima = foto()) => { const f = form({ ...ok, foto: foto() }); for (let i = 1; i < n; i++) f.append('foto', i === n - 1 ? ultima : foto()); return f; };
+  assert.equal(validarPost(varias(3)).dados.fotos.length, 3);
+  assert.match(validarPost(varias(11)).erro, /no máximo 10/);
+  assert.match(validarPost(varias(3, foto('image/gif'))).erro, /JPG/);
+  assert.ok(idFotoValido('0f8b9c2e-1d3a-4b5c-8d7e-6f5a4b3c2d1e') && idFotoValido('0f8b9c2e-1d3a-4b5c-8d7e-6f5a4b3c2d1e_10'));
+  assert.ok(!idFotoValido('0f8b9c2e-1d3a-4b5c-8d7e-6f5a4b3c2d1e_1') && !idFotoValido('0f8b9c2e-1d3a-4b5c-8d7e-6f5a4b3c2d1e_11'));
+  const md = paraMarkdown({ titulo: 'Carrossel', data: '2026-12-02', texto: 'Texto' }, '/c.jpg', '/a.jpg', ['/a_2.jpg', '/a_3.jpg']);
+  assert.match(md, /<div class="galeria slides">\n<img src="\/a_2.jpg" alt="Slide 2[^\n]*\n<img src="\/a_3.jpg" alt="Slide 3[^\n]*\n<\/div>/);
+  assert.doesNotMatch(paraMarkdown({ titulo: 'Única', data: '2026-12-02', texto: 'Texto' }, '/c.jpg', '/a.jpg'), /galeria/);
 });
 
 test('slug sem acento e sem repetir', () => {

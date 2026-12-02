@@ -48,10 +48,11 @@ import { CATEGORIAS } from '../../painel/servidor.js';
           <label>Link da publicação no Instagram (opcional)
             <input name="link" type="url" placeholder="https://www.instagram.com/p/..." />
           </label>
-          <label>Foto (JPG, PNG ou WebP: a imagem do post serve; o painel reduz o tamanho sozinho)
-            <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" required />
+          <label>Foto (JPG, PNG ou WebP: a imagem do post serve; o painel reduz o tamanho sozinho).
+            Carrossel: selecione todas as fotos juntas, até 10. Elas entram na ordem do nome do arquivo e a primeira vira a capa.
+            <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" multiple required />
           </label>
-          <img id="previa" alt="Prévia da foto escolhida" hidden />
+          <div id="previa" aria-label="Prévia das fotos escolhidas, na ordem em que vão aparecer"></div>
           <p class="erro" role="alert"></p>
           <button class="botao ouro" type="submit">Salvar rascunho</button>
         </form>
@@ -176,20 +177,24 @@ import { CATEGORIAS } from '../../painel/servidor.js';
       const f = ev.target as HTMLFormElement, erro = f.querySelector('.erro')!, enviar = f.querySelector('button')!;
       erro.textContent = ''; enviar.disabled = true;
       try {
-        const dados = new FormData(f), foto = dados.get('foto') as File;
-        if (foto?.size) dados.set('foto', await comprimir(foto), 'foto.jpg');
+        const dados = new FormData(f);
+        const fotos = emOrdem(f.querySelector<HTMLInputElement>('input[name=foto]')!.files);
+        if (fotos.length > 10) throw new Error('Escolha no máximo 10 fotos.');
+        dados.delete('foto');
+        for (const foto of fotos) dados.append('foto', await comprimir(foto), 'foto.jpg');
         await api('posts', { method: 'POST', body: dados });
-        f.reset(); $<HTMLImageElement>('#previa').hidden = true;
+        f.reset(); $('#previa').replaceChildren();
         avisar('Rascunho salvo. Com o OK da Dra. Paula, clique em Publicar no site.');
         await carregar();
       } catch (e) { erro.textContent = (e as Error).message; }
       enviar.disabled = false;
     };
 
+    // slides do carrossel na ordem do nome do arquivo (post-1, post-2, ..., post-10), não na ordem do clique
+    const emOrdem = (lista: FileList | null) => [...(lista ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
     $<HTMLInputElement>('#form-nova input[name=foto]').onchange = (ev) => {
-      const arq = (ev.target as HTMLInputElement).files?.[0], previa = $<HTMLImageElement>('#previa');
-      previa.hidden = !arq;
-      if (arq) previa.src = URL.createObjectURL(arq);
+      $('#previa').replaceChildren(...emOrdem((ev.target as HTMLInputElement).files).map((arq, i) =>
+        el('img', { src: URL.createObjectURL(arq), alt: `Foto ${i + 1}: ${arq.name}`, title: `${i + 1}. ${arq.name}` })));
     };
 
     $('#sair').onclick = async () => { await api('sair', { method: 'POST' }).catch(() => {}); mostrarEntrar(); };
@@ -216,7 +221,9 @@ import { CATEGORIAS } from '../../painel/servidor.js';
     .dica, .meta { color: var(--suave); font-size: 0.92rem; margin: 0 0 1rem; }
     .erro { color: #a1261b; margin: 0; }
     .erro:empty { display: none; }
-    #previa { max-width: 14rem; border-radius: var(--raio); }
+    #previa { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    #previa img { width: 7rem; height: 7rem; object-fit: cover; border-radius: var(--raio); }
+    #previa:not(:has(img:nth-child(2))) img { width: 14rem; height: auto; } /* uma foto só: prévia maior, como antes */
     .lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
     .item { display: grid; grid-template-columns: 160px 1fr; gap: 1.2rem; background: #fff; border-radius: var(--raio); padding: 1rem; }
     .item img { width: 160px; height: 160px; object-fit: cover; border-radius: var(--raio); }

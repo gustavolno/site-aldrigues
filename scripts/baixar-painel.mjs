@@ -32,6 +32,15 @@ for (const post of posts) {
   const fundo = await sharp(bytes).resize(800, 450, { fit: 'cover' }).blur(25).modulate({ brightness: 0.85 }).toBuffer();
   const frente = await sharp(bytes).resize(800, 450, { fit: 'inside' }).toBuffer();
   await sharp(fundo).composite([{ input: frente, gravity: 'center' }]).jpeg({ quality: 82 }).toFile(`${PASTA_IMG}/${post.id}-capa.jpg`);
-  fs.writeFileSync(`${PASTA_MD}/${slug}.md`, paraMarkdown(post, `/img/painel/${post.id}-capa.jpg`, `/img/painel/${arquivo}`));
+  // carrossel: os outros slides
+  const slides = [];
+  for (let n = 2; n <= (post.fotos ?? 1); n++) {
+    const r = await fetch(new URL(`/api/foto/${post.id}_${n}`, base));
+    if (!r.ok) throw new Error(`[painel] slide ${n} de "${post.titulo}" respondeu ${r.status}`);
+    const nome = `${post.id}_${n}.${TIPOS_FOTO[r.headers.get('content-type')] ?? 'jpg'}`;
+    fs.writeFileSync(`${PASTA_IMG}/${nome}`, Buffer.from(await r.arrayBuffer()));
+    slides.push(`/img/painel/${nome}`);
+  }
+  fs.writeFileSync(`${PASTA_MD}/${slug}.md`, paraMarkdown(post, `/img/painel/${post.id}-capa.jpg`, `/img/painel/${arquivo}`, slides));
 }
 console.log(`[painel] ${posts.length} notícia(s) aprovada(s) trazida(s).`);

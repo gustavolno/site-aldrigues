@@ -8,6 +8,7 @@ export const USUARIOS = {
 export const CATEGORIAS = ['Previdenciário', 'Trabalhista', 'Saúde', 'Bancário', 'Consumidor', 'Penal', 'Atualidades'];
 export const TIPOS_FOTO = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 export const MAX_FOTO = 1.5 * 1024 * 1024; // o D1 aceita até 2 MB por linha
+export const MAX_FOTOS = 10; // slides de um carrossel; a 1ª é a capa. Na tabela fotos, a 1ª tem o id da postagem e as outras "id_2", "id_3"...
 const HORAS_SESSAO = 12;
 
 const enc = new TextEncoder();
@@ -54,16 +55,17 @@ export function validarPost(form) {
   const texto = String(form.get('texto') ?? '').replace(/\r\n/g, '\n').trim();
   const link = String(form.get('link') ?? '').trim();
   const categoria = String(form.get('categoria') ?? '').trim();
-  const foto = form.get('foto');
+  const fotos = form.getAll('foto').filter((f) => typeof f !== 'string' && f.size); // carrossel: os slides na ordem
   if (titulo.length < 5 || titulo.length > 160) return { erro: 'O título precisa ter entre 5 e 160 caracteres.' };
   if (texto.length < 20 || texto.length > 10000) return { erro: 'O texto precisa ter entre 20 e 10.000 caracteres.' };
   if (link && !/^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\/[\w-]+\/?(\?[\w=&%.-]*)?$/.test(link))
     return { erro: 'O link precisa ser de uma publicação do Instagram (https://www.instagram.com/p/...).' };
   if (categoria && !CATEGORIAS.includes(categoria)) return { erro: 'Categoria inválida.' };
-  if (!foto || typeof foto === 'string' || !foto.size) return { erro: 'Escolha a foto da publicação.' };
-  if (!TIPOS_FOTO[foto.type]) return { erro: 'A foto precisa ser JPG, PNG ou WebP.' };
-  if (foto.size > MAX_FOTO) return { erro: 'A foto pode ter no máximo 1,5 MB. Use a imagem baixada do post do Instagram.' };
-  return { dados: { titulo, texto, link, categoria, foto } };
+  if (!fotos.length) return { erro: 'Escolha a foto da publicação.' };
+  if (fotos.length > MAX_FOTOS) return { erro: `Escolha no máximo ${MAX_FOTOS} fotos.` };
+  if (fotos.some((f) => !TIPOS_FOTO[f.type])) return { erro: 'As fotos precisam ser JPG, PNG ou WebP.' };
+  if (fotos.some((f) => f.size > MAX_FOTO)) return { erro: 'Cada foto pode ter no máximo 1,5 MB. Use a imagem baixada do post do Instagram.' };
+  return { dados: { titulo, texto, link, categoria, fotos } };
 }
 
 /** Endereço da notícia a partir do título, sem repetir um que já existe. */
@@ -77,13 +79,15 @@ export function criarSlug(titulo, existentes = []) {
 export const json = (dados, status = 200, cabecalhos = {}) =>
   new Response(JSON.stringify(dados), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cabecalhos } });
 export const idValido = (id) => /^[0-9a-f-]{36}$/.test(String(id));
+/** Id de uma foto: o da postagem, ou o da postagem + "_2", "_3"... para os outros slides do carrossel. */
+export const idFotoValido = (id) => /^[0-9a-f-]{36}(_([2-9]|10))?$/.test(String(id));
 /** Data de hoje em Brasília, no formato das notícias (2026-11-25). */
 export const hojeBrasilia = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 
 const escapar = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** A notícia aprovada no mesmo formato dos .md de src/conteudo/noticias. O texto vira HTML escapado: nada do que se digita no painel vira código. */
-export function paraMarkdown(post, imagem, foto = '') {
+export function paraMarkdown(post, imagem, foto = '', slides = []) {
   const paragrafos = post.texto.split(/\n{2,}/).map((p) => `<p>${escapar(p.trim()).replace(/\n/g, '<br>')}</p>`);
   const resumo = post.texto.replace(/[<>]/g, '').replace(/\s+/g, ' ').slice(0, 200);
   const linhas = [
@@ -98,6 +102,8 @@ export function paraMarkdown(post, imagem, foto = '') {
     'origem: "painel"',
     '---',
     ...paragrafos,
+    // os outros slides do carrossel (o 1º já aparece inteiro no topo da notícia)
+    ...(slides.length ? ['<div class="galeria slides">', ...slides.map((s, i) => `<img src="${escapar(s)}" alt="Slide ${i + 2} da publicação" loading="lazy" decoding="async" />`), '</div>'] : []),
     ...(post.link ? [`<p><a href="${escapar(post.link)}" rel="noopener" target="_blank">Ver esta publicação no Instagram</a></p>`] : []),
   ];
   return linhas.join('\n') + '\n';

@@ -26,7 +26,7 @@ npm run build      # gera a pasta dist/ (o que vai para a hospedagem)
 
 ## Painel de notícias (`/painel/`)
 
-Um login só, o do Marketing: salva a publicação do Instagram (foto, título, texto e link) como rascunho, manda para a
+Um login só, o do Marketing: salva a publicação do Instagram (foto, título, texto e link; carrossel: até 10 fotos, a 1ª vira a capa e as outras uma galeria no fim da notícia) como rascunho, manda para a
 Dra. Paula pelo WhatsApp e, com o OK dela, clica em **Publicar no site**. O Cloudflare refaz o site sozinho e a notícia aparece em `/noticias/` em poucos minutos, como as outras.
 
 | Peça | Onde |

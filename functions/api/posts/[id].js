@@ -10,7 +10,7 @@ export async function onRequestDelete(ctx) {
 
   await env.BANCO.batch([
     env.BANCO.prepare("UPDATE postagens SET status = 'excluida', excluida = ?, excluida_por = ? WHERE id = ?").bind(new Date().toISOString(), data.usuario, post.id),
-    env.BANCO.prepare('DELETE FROM fotos WHERE id = ?').bind(post.id),
+    env.BANCO.prepare('DELETE FROM fotos WHERE substr(id, 1, 36) = ?').bind(post.id), // com os slides do carrossel
   ]);
   const publicada = post.status === 'aprovada';
   await registrar(ctx, publicada ? 'tirou_do_site' : 'excluiu', { post, detalhe: `estava ${post.status}` });
