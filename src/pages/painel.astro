@@ -190,23 +190,27 @@ import { CATEGORIAS } from '../../painel/servidor.js';
     };
 
     // slides do carrossel: começam na ordem do nome do arquivo, e as setas de cada miniatura mudam a posição (é essa ordem que vai para o site)
-    let fotos: File[] = [];
+    let fotos: File[] = [], movida = -1;
     function mostrarFotos() {
-      const mover = (i: number, para: number) => { [fotos[i], fotos[para]] = [fotos[para], fotos[i]]; mostrarFotos(); };
+      // a foto que mudou de lugar fica destacada: as setas ficam paradas na tela e a foto anda, então clicar no mesmo lugar desfaz
+      const mover = (i: number, para: number) => { [fotos[i], fotos[para]] = [fotos[para], fotos[i]]; movida = para; mostrarFotos(); };
+      const virarCapa = (i: number) => { fotos.unshift(...fotos.splice(i, 1)); movida = 0; mostrarFotos(); };
       const seta = (texto: string, rotulo: string, ativo: boolean, fn: () => void) => {
         const b = el('button', { type: 'button', className: 'seta', textContent: texto, ariaLabel: rotulo, disabled: !ativo }) as HTMLButtonElement;
         b.onclick = fn;
         return b;
       };
-      $('#previa').replaceChildren(...fotos.map((arq, i) => el('figure', {},
+      $('#previa').replaceChildren(...fotos.map((arq, i) => el('figure', { className: i === movida ? 'movida' : '' },
         el('img', { src: URL.createObjectURL(arq), alt: `Foto ${i + 1}: ${arq.name}`, title: arq.name }),
         el('figcaption', {},
           fotos.length > 1 && seta('◀', `Mover a foto ${i + 1} para antes`, i > 0, () => mover(i, i - 1)),
           el('span', { textContent: i ? String(i + 1) : '1 · capa' }),
-          fotos.length > 1 && seta('▶', `Mover a foto ${i + 1} para depois`, i < fotos.length - 1, () => mover(i, i + 1))))));
+          fotos.length > 1 && seta('▶', `Mover a foto ${i + 1} para depois`, i < fotos.length - 1, () => mover(i, i + 1))),
+        i > 0 && Object.assign(el('button', { type: 'button', className: 'virar-capa', textContent: 'Usar como capa' }), { onclick: () => virarCapa(i) }))));
     }
     $<HTMLInputElement>('#form-nova input[name=foto]').onchange = (ev) => {
-      fotos = [...((ev.target as HTMLInputElement).files ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
+      movida = -1;
+      fotos =[...((ev.target as HTMLInputElement).files ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
       mostrarFotos();
     };
 
@@ -242,6 +246,8 @@ import { CATEGORIAS } from '../../painel/servidor.js';
     #previa figcaption { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 700; }
     #previa .seta { width: 2rem; height: 2rem; border: 1px solid var(--fio); border-radius: var(--raio); background: #fff; cursor: pointer; }
     #previa .seta:disabled { opacity: 0.3; cursor: default; }
+    #previa .movida img { outline: 3px solid var(--ouro-texto); outline-offset: 2px; }
+    #previa .virar-capa { font-size: 0.75rem; padding: 0.2rem 0.5rem; border: 1px solid var(--fio); border-radius: var(--raio); background: #fff; cursor: pointer; }
     .lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
     .item { display: grid; grid-template-columns: 160px 1fr; gap: 1.2rem; background: #fff; border-radius: var(--raio); padding: 1rem; }
     .item img { width: 160px; height: auto; border-radius: var(--raio); } /* a arte inteira, sem corte (4:5 do Instagram ou quadrada) */
