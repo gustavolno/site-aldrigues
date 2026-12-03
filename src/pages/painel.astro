@@ -244,7 +244,7 @@ import { CATEGORIAS } from '../../painel/servidor.js';
     #previa .seta:disabled { opacity: 0.3; cursor: default; }
     .lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
     .item { display: grid; grid-template-columns: 160px 1fr; gap: 1.2rem; background: #fff; border-radius: var(--raio); padding: 1rem; }
-    .item img { width: 160px; height: 160px; object-fit: cover; border-radius: var(--raio); }
+    .item img { width: 160px; height: auto; border-radius: var(--raio); } /* a arte inteira, sem corte (4:5 do Instagram ou quadrada) */
     .item h3 { margin: 0 0 0.3rem; font-size: 1.15rem; }
     .item details { margin: 0.6rem 0; }
     .texto-post { white-space: pre-line; }
@@ -256,7 +256,7 @@ import { CATEGORIAS } from '../../painel/servidor.js';
     .painel th { background: var(--noite); color: var(--creme); font-weight: 600; white-space: nowrap; }
     .aviso { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; margin: 0; padding: 0.8rem 1.2rem; border-radius: var(--raio); background: var(--noite); color: var(--creme); }
     .aviso:empty { display: none; }
-    @media (max-width: 40rem) { .item { grid-template-columns: 1fr; } .item img { width: 100%; height: auto; aspect-ratio: 1; } }
+    @media (max-width: 40rem) { .item { grid-template-columns: 1fr; } .item img { width: 100%; } }
   </style>
 </body>
 </html>
